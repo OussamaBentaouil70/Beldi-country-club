@@ -16,7 +16,7 @@ interface InquiryErrors {
 
 /**
  * Copy per variant.
- * Both variants submit to the PHPMailer endpoint and show a success summary.
+ * Both variants submit to the Cloudflare Pages Function (/api/contact) and show a success summary.
  */
 const copy = {
   hero: {

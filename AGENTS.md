@@ -14,12 +14,12 @@ Section 5 copy and the footer credit — keep that mention).
 
 The site converts visitors into **event enquiries** through:
 1. A hero form ("Send Wedding Inquiry") and a final reservation form ("Request your
-   personalized proposal"). Both submit to the PHP endpoint, share state and redirect to
+   personalized proposal"). Both submit to the mail endpoint, share state and redirect to
    the `/thank-you` page on success.
 2. **WhatsApp** links (navbar, mobile menu, footer, sticky button) using the client's
    white glyph on WhatsApp green.
 
-It is **not** a booking engine: the only backend is a PHP mail endpoint for the
+It is **not** a booking engine: the only backend is a Cloudflare Pages Function mail endpoint for the
 reservation form (see §6).
 
 > History: earlier versions were "Riad Azahar", "Nelia Marrakech", "O'Atlas Marrakech",
@@ -141,11 +141,10 @@ Variants (`InquiryForm.tsx` → `copy`):
   personalized proposal"** → submits then redirects to `/thank-you`; the reference `BCC-XXXXXX`
   is carried in `sessionStorage` and shown on that page.
 
-⚠️ **PHP mail backend.** Both forms POST JSON to `/api/send-inquiry.php` (PHPMailer, see
-`public/api/`), which sends an admin notification and a client thank-you using the SMTP
-credentials in the project-root `.env`. The API is copied into `dist/api/` on build and
-needs PHP 8+ with `openssl`; `npm run dev` alone cannot execute it (build and serve `dist/`
-with PHP — see `PHPMailer-Inquiry-Setup.md`). **WhatsApp:** `whatsappBusinessNumber` is set
+⚠️ **Mail backend (Cloudflare).** Both forms POST JSON to `/api/contact`, a Cloudflare Pages
+Function (`functions/api/contact.ts`, Nodemailer over Gmail SMTP) ported 1:1 from the old
+PHPMailer endpoint: admin notification + client thank-you. Gmail login = Pages secrets; site texts =
+`[vars]` in `wrangler.toml`. Local test: `npm run build && npm run dev:forms` (see `CLOUDFLARE.md`). **WhatsApp:** `whatsappBusinessNumber` is set
 in `src/data/site.ts`.
 
 ---
@@ -199,8 +198,8 @@ Gradients: `gradient-photo` (to top, 60% black → 0), `gradient-white-mist`,
   visible focus, AA contrast (use `sage-ink`/`sage-light` for text, never raw `sage`).
 
 ## 9. Known gaps / TODO
-1. Form emails via PHPMailer; not yet connected to a CRM. `.env` holds live SMTP credentials — never commit it.
-2. WhatsApp number is set in `src/data/site.ts`; keep it in sync with `.env`.
+1. Form emails via the Pages Function (Gmail); not yet connected to a CRM. Secrets live in Cloudflare — never commit `.dev.vars`.
+2. WhatsApp number is set in `src/data/site.ts`; keep it in sync with `WHATSAPP_NUMBER` in `wrangler.toml`.
 3. Hero photography is still temporary stock (celebrations, signature experiences and Contact use client photos).
 4. No address, phone, email, legal pages, analytics, SEO schema or i18n (French would suit the market).
 5. Impact is a system font; on devices without it, Anton is used as the visual stand-in.

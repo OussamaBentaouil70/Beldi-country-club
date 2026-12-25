@@ -60,12 +60,12 @@ export default function App() {
     };
   }, []);
 
-  // Posts both inquiry forms to the PHPMailer endpoint (see public/api/send-inquiry.php).
+  // Posts both inquiry forms to the Cloudflare Pages Function (see functions/api/contact.ts).
   const submitInquiry = async (honeypot: string): Promise<InquirySubmitResult> => {
     const reference = `BCC-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
 
     try {
-      const response = await fetch("/api/send-inquiry.php", {
+      const response = await fetch("/api/contact", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -268,7 +268,7 @@ export interface InquirySubmitResult {
   errors?: Record<string, string>;
 }
 
-/** JSON body sent to /api/send-inquiry.php by both inquiry forms. */
+/** JSON body sent to /api/contact by both inquiry forms. */
 export const formatInquiryPayload = (inquiry: EventInquiry, reference: string) => ({
   name: inquiry.name.trim(),
   email: inquiry.email.trim(),
